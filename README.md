@@ -59,9 +59,3 @@ VERITAS provides experimental, descriptive indicators, not a measure of research
 ## Privacy and external services
 
 The core analysis is local. Optional SerpApi requests send the user's own API credential and necessary scholarly search parameters to that provider. Keys are not bundled, not included in research exports, and are not encrypted at rest by the extension. See the privacy policy and provider terms. Review applicable permissions and provider distribution terms before redistributing the integration. No affiliation with Google, Google Scholar or SerpApi is implied.
-
-## Repository and licensing
-
-Project: <https://github.com/akhadangi/veritas>.
-
-The source is intended for public inspection and reproducibility. No redistribution or modification license has been selected in this package; public access alone does not grant an open-source license. The author should select and add a license if those permissions are intended.
