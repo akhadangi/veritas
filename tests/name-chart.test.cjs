@@ -1,0 +1,13 @@
+const assert=require('node:assert/strict'),I=require('../independence'),M=require('../metrics'),D=require('../dynamics');
+const t={cluster:'1',profileName:'Alice Smith',profileId:'a',title:'Target',year:2020,citations:8,authors:I.names('Alice Smith, Bob Jones')};
+const portfolio=[{year:2020,authors:'Alice Smith, Bob Jones'},{year:2025,authors:'Alice Smith, Dana Green'}];
+const record=(raw,year,id)=>({id,title:id,authors:I.names(raw),year,cluster:'1'});
+const rows=[record('A Smith, ...',null,'1'),record('B Jones, ...',null,'2'),record('D Green',2021,'3'),record('X White, ...',2021,'4'),record('Y White',null,'5'),record('',null,'6'),record('Z White',2024,'7'),record('A Smith',2024,'8')];
+rows[7].authors.list[0].id='different';
+const before=JSON.stringify(rows),s=I.summarize([{...t,records:rows}],portfolio,[],new Date('2026-12-05'),M,D),strictBefore=JSON.stringify(s);
+assert.deepEqual(I.nameChart(s.rows,[t],portfolio),{total:8,counts:{direct:2,coauthor:1,network:1,independent:3,unknown:1},share:37.5});
+assert.equal(JSON.stringify(rows),before);assert.equal(JSON.stringify(s),strictBefore);assert.equal(s.counts.unknown,3);assert.equal(s.counts.direct,1);
+assert.equal(I.nameChart([],[],[]).share,null);
+assert.equal(I.nameChart([record('A Other',null,'a')],[t],portfolio,['Alice Other']).counts.direct,1);
+assert.equal(I.nameChart([record('X White',null,'a')],[],portfolio).counts.unknown,1);
+console.log('8 name-chart assertions passed');

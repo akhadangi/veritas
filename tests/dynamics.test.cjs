@@ -1,0 +1,11 @@
+const assert=require('node:assert/strict'),D=require('../dynamics.js');let n=0;const eq=(a,b)=>{assert.deepEqual(a,b);n++},close=(a,b)=>{assert.ok(Math.abs(a-b)<1e-8,`${a} != ${b}`);n++};
+const series=(fn,start=2000,end=2025)=>Array.from({length:end-start+1},(_,i)=>({year:start+i,count:fn(i)}));
+let d=D.analyze(series(i=>20+3*i),2026);eq(d.horizons.map(h=>h.fit.slope),[3,3,3,3,3]);eq(d.horizons.map(h=>h.fit.r2),[1,1,1,1,1]);eq(d.annual.length,25);eq(d.jerk.length,24);eq(d.smooth.length,22);eq(d.smooth.every(p=>p.y===3),true);eq(d.smoothJerk.every(p=>p.y===0),true);eq(d.turns,[]);eq(d.peakYears,[2025]);
+d=D.analyze(series(i=>1000-(i-12)**2),2026);eq(d.peakYears,[2012]);eq(d.turns,[{year:2012,from:2012,to:2012,kind:'Estimated local maximum'}]);d.smooth.forEach(p=>close(p.y,-2*(p.x-2012)));d.smoothJerk.forEach(p=>close(p.y,-2));eq(d.latestJerk,-2);
+d=D.analyze(series(i=>100+i*i),2026);d.smooth.forEach(p=>close(p.y,2*(p.x-2000)));eq(d.smoothJerk.every(p=>p.y===2),true);eq(d.jerk.every(p=>p.y===2),true);
+d=D.analyze([{year:2023,count:1050},{year:2024,count:796},{year:2025,count:843},{year:2026,count:99999}],2026);eq(d.horizons[0].fit.slope,47);close(d.horizons[1].fit.slope,-103.5);eq(d.horizons[2].fit,null);eq(d.horizons[3].fit,null);eq(d.peak,1050);eq(d.latestJerk,301);eq(d.points.length,3);eq(d.smooth.length,0);
+d=D.analyze([{year:2000,count:10},{year:2003,count:16},{year:2005,count:20}],2006);eq(d.horizons[0].fit,null);eq(d.horizons[1].fit,null);close(d.horizons[4].fit.slope,2);eq(d.horizons[4].fit.n,3);eq(d.annual.length,0);eq(d.jerk.length,0);eq(d.smooth.length,0);
+d=D.analyze(series(()=>10),2026);eq(d.horizons[4].fit.slope,0);eq(d.horizons[4].fit.r2,null);eq(d.peakYears.length,26);eq(d.turns.length,0);
+d=D.analyze([],2026);eq(d.horizons.every(h=>h.fit===null),true);eq(d.peak,null);eq(d.retention,null);eq(d.latestJerk,null);
+d=D.analyze(series(i=>100+i,2020,2025).filter(p=>p.year!==2023),2026);eq(d.smooth.length,0);eq(d.horizons[1].fit,null);eq(d.horizons[0].fit.slope,1);close(d.horizons[4].fit.slope,1);
+console.log(n+' dynamics assertions passed');
